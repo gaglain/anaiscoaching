@@ -2,6 +2,16 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "npm:resend@6";
 import { classifyInboundEmail } from "./spam-filter.ts";
+import { z } from "npm:zod@3";
+
+const inboundSchema = z.object({
+  type: z.literal("email.received"),
+  data: z.object({
+    email_id: z.string().uuid(),
+    from: z.string().min(3).max(500),
+    subject: z.string().max(2000).optional().default(""),
+  }),
+});
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -26,7 +36,13 @@ serve(async (req: Request): Promise<Response> => {
       });
     }
 
-    const { data } = payload;
+    const parsed = inboundSchema.safeParse(payload);
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: "Invalid inbound email event" }), {
+        status: 400, headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
+    }
+    const { data } = parsed.data;
     const emailId = data.email_id;
     const fromRaw = data.from;
     const subject = data.subject || "";
@@ -106,8 +122,9 @@ serve(async (req: Request): Promise<Response> => {
     }
 
     // Connect to Supabase with service role
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!supabaseUrl || !supabaseServiceKey) throw new Error("Email storage is not configured");
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
     // Find matching contact request by sender email

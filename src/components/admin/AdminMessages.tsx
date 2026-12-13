@@ -15,6 +15,7 @@ import { fr } from "date-fns/locale";
 import { sendEmail } from "@/lib/emails";
 import { htmlToText } from "@/lib/htmlToText";
 import type { Tables } from "@/integrations/supabase/types";
+import { EmailQuarantine } from "./EmailQuarantine";
 
 type Message = Tables<"messages">;
 type Profile = Tables<"profiles">;
@@ -473,9 +474,12 @@ export function AdminMessages() {
               </div>
               Conversations
             </CardTitle>
-            <Button size="icon" variant="outline" onClick={() => setIsNewConvoOpen(true)} title="Nouveau message">
-              <Plus className="h-4 w-4" />
-            </Button>
+            <div className="flex items-center gap-2">
+              <EmailQuarantine onRestored={() => void fetchConversations()} />
+              <Button size="icon" variant="outline" onClick={() => setIsNewConvoOpen(true)} title="Nouveau message">
+                <Plus className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
           <CardDescription>
             {conversations.length} client(s) — historique email et messagerie unifiés
