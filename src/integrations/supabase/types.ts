@@ -280,6 +280,51 @@ export type Database = {
         }
         Relationships: []
       }
+      email_quarantine: {
+        Row: {
+          contact_request_id: string | null
+          created_at: string
+          id: string
+          message: string
+          provider_email_id: string
+          reasons: string[]
+          sender_email: string
+          status: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact_request_id?: string | null
+          created_at?: string
+          id?: string
+          message: string
+          provider_email_id: string
+          reasons?: string[]
+          sender_email: string
+          status?: string
+          subject?: string
+        }
+        Update: {
+          contact_request_id?: string | null
+          created_at?: string
+          id?: string
+          message?: string
+          provider_email_id?: string
+          reasons?: string[]
+          sender_email?: string
+          status?: string
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_quarantine_contact_request_id_fkey"
+            columns: ["contact_request_id"]
+            isOneToOne: false
+            referencedRelation: "contact_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_templates: {
         Row: {
           category: string
@@ -497,6 +542,7 @@ export type Database = {
         Returns: boolean
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      restore_quarantined_email: { Args: { email_id: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "client"

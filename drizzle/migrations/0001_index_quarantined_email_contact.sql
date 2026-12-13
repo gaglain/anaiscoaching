@@ -1,0 +1,1 @@
+CREATE INDEX email_quarantine_contact_request_idx ON public.email_quarantine(contact_request_id);

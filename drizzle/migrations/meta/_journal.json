@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797167832130,
+      "tag": "0000_inbound_email_quarantine",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797167909599,
+      "tag": "0001_index_quarantined_email_contact",
+      "breakpoints": true
+    }
+  ]
+}

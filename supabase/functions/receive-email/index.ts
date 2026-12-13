@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "npm:resend@6";
+import { classifyInboundEmail } from "./spam-filter.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -15,7 +16,6 @@ serve(async (req: Request): Promise<Response> => {
 
   try {
     const payload = await req.json();
-    console.log("Received inbound email webhook:", JSON.stringify(payload));
 
     // Only process email.received events
     if (payload.type !== "email.received") {
@@ -120,6 +120,22 @@ serve(async (req: Request): Promise<Response> => {
     if (fetchError) {
       console.error("Error fetching contact requests:", fetchError);
       throw fetchError;
+    }
+
+    const classification = classifyInboundEmail({ subject, text: textBody, html: emailData.html || "" });
+    if (classification.isSpam) {
+      const { error: quarantineError } = await supabase.from("email_quarantine").upsert({
+        provider_email_id: emailId,
+        sender_email: senderEmail,
+        subject,
+        message: htmlToText(textBody),
+        reasons: classification.reasons,
+        contact_request_id: contactRequests?.[0]?.id || null,
+      }, { onConflict: "provider_email_id", ignoreDuplicates: true });
+      if (quarantineError) throw quarantineError;
+      return new Response(JSON.stringify({ ok: true, quarantined: true }), {
+        status: 200, headers: { "Content-Type": "application/json", ...corsHeaders },
+      });
     }
 
     if (!contactRequests || contactRequests.length === 0) {

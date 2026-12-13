@@ -20,6 +20,7 @@ import { htmlToText } from "@/lib/htmlToText";
 import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { isHtmlEmpty } from "@/lib/sanitizeHtml";
 import type { Tables } from "@/integrations/supabase/types";
+import { EmailQuarantine } from "./EmailQuarantine";
 
 type Profile = Tables<"profiles">;
 type ContactRequest = Tables<"contact_requests">;
@@ -516,6 +517,7 @@ export function AdminClients() {
             <FileText className="h-4 w-4 mr-2" />
             <span className="hidden sm:inline">Modèles de mails</span>
           </Button>
+          <EmailQuarantine onRestored={() => void fetchContactRequests()} />
         </div>
       </div>
 

@@ -1,0 +1,3 @@
+# Architecture rules
+- Classify inbound emails in the receive-email function before inserting conversation replies or sending notifications; keep suspect emails in an admin-only quarantine so they can be recovered without exposing them to clients.
+- Restore quarantined emails through a role-checked, row-locking database function; atomic restoration prevents duplicate replies when administrators act concurrently.
